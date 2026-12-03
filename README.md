@@ -1,80 +1,136 @@
-Tema do projeto
+# Instrumento 2026
 
-Para iniciar pelo IntelliJ ou pelo Maven e apresentar no Postman, siga o
-[roteiro de execução da Aula 17](docs/aula17/persistencia.md#execução-local-para-a-apresentação).
+## Sobre o projeto
 
-Documentação atual: [Aula 15 — Testes, cobertura e TDD](docs/aula15/README.md).
-Fechamento em 16/11/2026: 679 testes aprovados, cobertura de 96,79% das linhas e
-90,05% dos branches. Portão JaCoCo aprovado sobre a coleta final, com mínimos
-oficiais de 70% e 40%. Checkpoints, atividade por risco e RED–GREEN–REFACTOR
-estão documentados; os resultados anteriores permanecem identificados como históricos.
+O Instrumento 2026 é um sistema de gerenciamento de uma loja de instrumentos musicais, desenvolvido durante a disciplina de Java Web.
 
-Histórico recente:
+O projeto tem como objetivo gerenciar instrumentos, categorias, fornecedores, estoque, clientes, colaboradores e vendas, contando também com recursos de autenticação, autorização e segurança.
 
-- [Aula 14 — Autorização por perfis](docs/aula14/README.md).
-- [Aula 13 — JWT e Bearer Token](docs/aula13/README.md).
-- [Aula 12 — Autenticação e proteção de senhas](docs/aula12/README.md).
-- [Aula 11 — Concorrência](docs/aula11/README.md).
+## Tecnologias utilizadas
 
-O login em `POST /api/autenticacao/login` emite JWT HS256 para as operações protegidas,
-substituindo HTTP Basic. Consulte a documentação da Aula 13 para configurar `JWT_SECRET` localmente,
-executar a aplicação, testar Bearer e rodar Newman, sem publicar segredos ou tokens.
-As descrições do tema original abaixo foram preservadas.
+- Java 21
+- Spring Boot
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- PostgreSQL
+- Liquibase
+- Maven
+- JWT
+- OpenAPI / Swagger
+- JUnit
+- JaCoCo
+- Postman e Newman
+- Git e GitHub
 
-Identificação
+## Funcionalidades
 
-- Nome do projeto: instrumento2026
-- Tema: controle de instrumentos musicais de uma loja
-- Objetivo em uma frase: cadastrar instrumentos musicais e organizá-los por categoria
+### Gerenciamento comercial
 
-Entidade de classificação
+- Cadastro e gerenciamento de categorias.
+- Cadastro e gerenciamento de instrumentos musicais.
+- Cadastro de fornecedores.
+- Controle de entradas e saídas de estoque.
+- Consulta de instrumentos abaixo do estoque mínimo.
+- Cadastro de pessoas, clientes e colaboradores.
+- Gerenciamento de vendas e seus respectivos itens.
+- Validação de dados e tratamento de exceções.
+- Filtros e paginação de resultados.
 
-- Nome no singular: CategoriaInstrumento
-- Nome no plural:CategoriaInstrumentos
-- Exemplo 1: Cordas
-- Exemplo 2: Madeiras
+### Autenticação e segurança
 
-Entidade principal
+- Criação segura da conta administrativa inicial.
+- Armazenamento protegido de senhas.
+- Autenticação utilizando JWT e Bearer Token.
+- Controle de acesso por perfis ADMINISTRADOR e OPERADOR.
+- Gerenciamento de contas de acesso.
+- Renovação de tokens utilizando Refresh Token.
+- Rotação de Refresh Token.
+- Gerenciamento de sessões.
+- Logout individual e global.
+- Bloqueio temporário após cinco falhas de autenticação dentro de 15 minutos.
+- Registro e consulta de eventos de segurança.
 
-- Nome no singular: Instrumento
-- Nome no plural: Instrumentos
-- Código único: código do instrumento
-- Descrição: nome do instrumento
-- Medida quantitativa: quantidade em estoque
-- Valor monetário: preço unitário
-- Data relevante: data cadastro
-- Status: ativo ou inativo
+## Identificação do projeto
 
-Relacionamento
+| Informação | Descrição |
+|---|---|
+| Nome | instrumento2026 |
+| Tema | Controle de instrumentos musicais de uma loja |
+| Entidade principal | Instrumento |
+| Entidade de classificação | CategoriaInstrumento |
+| Banco de dados | PostgreSQL |
+| Instituição | Centro Universitário de Fernandópolis – UNIFEF |
 
--Uma categoria pode possuir vários instrumentos
--Cada instrumento pertence a uma categoria
+## Entidades principais
 
-Três exemplos de registros
+### CategoriaInstrumento
 
-1.
-Código único:INT001
-Descrição: Violoncelo Eagle
-Categoria: Cordas
-Quantidade em estoque: 05
-Preço unitário: 5.000,00
-Data relevante: 15/06/2026
-Status: ativo
+Responsável pela classificação dos instrumentos musicais.
 
-2.
-Código único:INT002
-Descrição: Sax Soprano Yamaha
-Categoria: Metais
-Quantidade em estoque: 08
-Preço unitário: 1.500,00
-Data relevante: 30/04/2026
-Status: ativo
+Exemplos: Cordas, Metais e Madeiras.
 
-3.
-Código único:INT003
-Descrição: Clarinete Michael
-Categoria: Madeiras
-Quantidade em estoque: 03
-Preço unitário: 2.500,00
-Data relevante: 03/02/2026
-Status: ativo
+### Instrumento
+
+Responsável pelo armazenamento das informações dos instrumentos comercializados pela loja.
+
+- Código único.
+- Nome do instrumento.
+- Quantidade em estoque.
+- Estoque mínimo.
+- Preço unitário.
+- Data de cadastro.
+- Status ativo ou inativo.
+- Categoria.
+- Fornecedor.
+
+Uma categoria pode possuir vários instrumentos, enquanto cada instrumento pertence a uma categoria.
+
+## Exemplos de registros
+
+| Código | Instrumento | Categoria | Estoque | Preço unitário |
+|---|---|---|---:|---:|
+| INT001 | Violoncelo Eagle | Cordas | 5 | R$ 5.000,00 |
+| INT002 | Sax Soprano Yamaha | Metais | 8 | R$ 1.500,00 |
+| INT003 | Clarinete Michael | Madeiras | 3 | R$ 2.500,00 |
+
+## Documentação das aulas
+
+- [Aula 11 — Concorrência](docs/aula11/README.md)
+- [Aula 12 — Autenticação e proteção de senhas](docs/aula12/README.md)
+- [Aula 13 — JWT e Bearer Token](docs/aula13/README.md)
+- [Aula 14 — Autorização por perfis](docs/aula14/README.md)
+- [Aula 15 — Testes, cobertura e TDD](docs/aula15/README.md)
+- [Aula 16 — Refresh Token e gerenciamento de sessões](docs/aula16/README.md)
+- [Aula 17 — Proteção e auditoria da autenticação](docs/aula17/README.md)
+
+## Testes e qualidade de código
+
+O projeto possui testes automatizados para validação das regras de negócio, persistência, autenticação, autorização e segurança.
+
+Resultados registrados no fechamento da Aula 15, em 16/11/2026:
+
+| Indicador | Resultado |
+|---|---:|
+| Testes aprovados | 679 |
+| Cobertura de linhas | 96,79% |
+| Cobertura de branches | 90,05% |
+| Portão de qualidade JaCoCo | Aprovado |
+
+Os resultados e as etapas de desenvolvimento estão disponíveis na documentação das respectivas aulas.
+
+## Postman
+
+A coleção unificada do Postman está disponível na pasta [postman](postman).
+
+A coleção reúne 17 pastas organizadas por funcionalidade, facilitando a execução dos testes e a demonstração dos endpoints da API.
+
+Também são contemplados cenários de sucesso, validação de dados, autenticação, autorização e auditoria de segurança.
+
+## Segurança das configurações
+
+As configurações sensíveis devem ser definidas localmente por meio de variáveis de ambiente. Senhas, chaves JWT e tokens de autenticação não devem ser publicados no repositório.
+
+## Finalidade acadêmica
+
+Projeto desenvolvido durante a graduação, com aplicação prática dos conceitos de desenvolvimento de APIs REST, banco de dados, arquitetura em camadas, testes automatizados e segurança de aplicações.
