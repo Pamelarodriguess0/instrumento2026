@@ -61,7 +61,8 @@ class CicloTokenApiTest {
 
     @BeforeEach void preparar() {
         assertTrue(Arrays.asList(environment.getActiveProfiles()).contains("test"));
-        String destino="jdbc:postgresql://127.0.0.1:5432/instrumento2026_test";
+        int porta = environment.getProperty("test.postgres.port", Integer.class, 5432);
+        String destino = "jdbc:postgresql://127.0.0.1:" + porta + "/instrumento2026_test";
         assertEquals(destino,environment.getProperty("spring.datasource.url"));
         assertEquals(destino,environment.getProperty("spring.liquibase.url"));
         assertEquals("public",environment.getProperty("spring.datasource.hikari.schema"));
@@ -77,7 +78,7 @@ class CicloTokenApiTest {
             Object[] destinoReal=(Object[])em.createNativeQuery("select current_database(),host(inet_server_addr()),inet_server_port(),current_schema()").getSingleResult();
             assertEquals("instrumento2026_test",destinoReal[0]);
             assertEquals("127.0.0.1",destinoReal[1]);
-            assertEquals(5432,((Number)destinoReal[2]).intValue());
+            assertEquals(porta,((Number)destinoReal[2]).intValue());
             assertEquals("public",destinoReal[3]);
             assertEquals(47,((Number)em.createNativeQuery("select count(*) from databasechangelog").getSingleResult()).intValue());
             return null;

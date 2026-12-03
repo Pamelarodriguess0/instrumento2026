@@ -58,7 +58,8 @@ class SessaoAutenticacaoTransacionalTest {
 
     @BeforeEach void preparar() {
         assertTrue(Arrays.asList(environment.getActiveProfiles()).contains("test"));
-        String destino = "jdbc:postgresql://127.0.0.1:5432/instrumento2026_test";
+        int porta = environment.getProperty("test.postgres.port", Integer.class, 5432);
+        String destino = "jdbc:postgresql://127.0.0.1:" + porta + "/instrumento2026_test";
         assertEquals(destino, environment.getProperty("spring.datasource.url"));
         assertEquals(destino, environment.getProperty("spring.liquibase.url"));
         assertEquals("public", environment.getProperty("spring.datasource.hikari.schema"));

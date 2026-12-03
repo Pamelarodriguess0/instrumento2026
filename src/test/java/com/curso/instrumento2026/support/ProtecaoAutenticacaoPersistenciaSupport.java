@@ -26,7 +26,8 @@ public abstract class ProtecaoAutenticacaoPersistenciaSupport {
 
     @BeforeEach
     protected void conferirDestinoSeguro() {
-        String url = "jdbc:postgresql://127.0.0.1:5432/instrumento2026_test";
+        int porta = environment.getProperty("test.postgres.port", Integer.class, 5432);
+        String url = "jdbc:postgresql://127.0.0.1:" + porta + "/instrumento2026_test";
         assertTrue(Arrays.asList(environment.getActiveProfiles()).contains("test"));
         assertEquals(url, environment.getProperty("spring.datasource.url"));
         assertEquals(url, environment.getProperty("spring.liquibase.url"));
@@ -37,7 +38,7 @@ public abstract class ProtecaoAutenticacaoPersistenciaSupport {
                 environment.getProperty("spring.config.import"));
         assertEquals("instrumento2026_test", jdbc.queryForObject("select current_database()", String.class));
         assertEquals("127.0.0.1", jdbc.queryForObject("select host(inet_server_addr())", String.class));
-        assertEquals(5432, jdbc.queryForObject("select inet_server_port()", Integer.class));
+        assertEquals(porta, jdbc.queryForObject("select inet_server_port()", Integer.class));
         assertEquals("public", jdbc.queryForObject("select current_schema()", String.class));
     }
 

@@ -1,5 +1,8 @@
 Tema do projeto
 
+Para iniciar pelo IntelliJ ou pelo Maven e apresentar no Postman, siga o
+[roteiro de execução da Aula 17](docs/aula17/persistencia.md#execução-local-para-a-apresentação).
+
 Documentação atual: [Aula 15 — Testes, cobertura e TDD](docs/aula15/README.md).
 Fechamento em 16/11/2026: 679 testes aprovados, cobertura de 96,79% das linhas e
 90,05% dos branches. Portão JaCoCo aprovado sobre a coleta final, com mínimos

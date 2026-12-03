@@ -140,17 +140,18 @@
       "script": {
         "type": "text/javascript",
         "exec": [
+          "const estado = pm.collectionVariables;",
           "if (pm.info.requestName === '01 Login administrativo') {",
-          " if (!pm.variables.get('adminLogin') || !pm.variables.get('adminPassword')) throw Error('Defina adminLogin/adminPassword somente no ambiente privado.');",
-          " [\"adminAccessToken\",\"adminRefreshToken\",\"accessToken\",\"refreshToken\",\"secondAccessToken\",\"secondRefreshToken\",\"globalOtherAccessToken\",\"globalOtherRefreshToken\",\"otherAccessToken\",\"otherRefreshToken\",\"opPessoaId\",\"opContaId\",\"otherPessoaId\",\"otherContaId\",\"replayR1\",\"anteriorRotacao\",\"limiteAnterior\"].forEach(k => pm.collectionVariables.unset(k));",
-          " const id=pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
-          " pm.collectionVariables.set('opLogin','aula16.op.'+id);",
-          " pm.collectionVariables.set('otherLogin','aula16.other.'+id);",
-          " pm.collectionVariables.set('fixturePassword',pm.variables.replaceIn('{{$guid}}')+'Aa!16');",
-          " function cpf(){const d=Array.from({length:9},()=>Math.floor(Math.random()*10)); if(d.every(n=>n===d[0]))d[8]=(d[8]+1)%10; for(let n=9;n<11;n++){let s=0;for(let i=0;i<n;i++)s+=d[i]*(n+1-i);const r=11-s%11;d.push(r>=10?0:r);}return d.join('');}",
-          " const a=cpf();let b=cpf();while(b===a)b=cpf();pm.collectionVariables.set('opCpf',a);pm.collectionVariables.set('otherCpf',b);",
+          "  if (!pm.variables.get('adminLogin') || !pm.variables.get('adminPassword')) {",
+          "    console.warn('Defina adminLogin e adminPassword no ambiente privado.');",
+          "    pm.execution.skipRequest();",
+          "  }",
+          "  ['adminAccessToken', 'adminRefreshToken', 'adminDestino'].forEach(chave => estado.unset(chave));",
           "}",
-          ""
+          "",
+          "// Os valores gerados pela coleção t?m preced?ncia sobre ambiente, dados e globais.",
+          "const gerenciadas = [\"adminAccessToken\",\"adminRefreshToken\",\"accessToken\",\"refreshToken\",\"expiresAt\",\"refreshTokenExpiresAt\",\"secondAccessToken\",\"secondRefreshToken\",\"globalOtherAccessToken\",\"globalOtherRefreshToken\",\"otherAccessToken\",\"otherRefreshToken\",\"replayR1\",\"opLogin\",\"otherLogin\",\"fixturePassword\",\"opCpf\",\"otherCpf\",\"opPessoaId\",\"opContaId\",\"otherPessoaId\",\"otherContaId\",\"anteriorRotacao\",\"limiteAnterior\"];",
+          "gerenciadas.forEach(chave => pm.variables.set(chave, estado.get(chave) ?? ''));"
         ]
       }
     }
@@ -208,6 +209,7 @@
                   " pm.test('Par completo e prazos coerentes', function () {",
                   "  pm.expect(typeof p.accessToken === 'string' && typeof p.refreshToken === 'string' && /^[A-Za-z0-9_-]{43}$/.test(p.refreshToken) && p.tokenType === 'Bearer' && p.expiresIn > 0 && Date.parse(p.refreshTokenExpiresAt) > Date.parse(p.expiresAt)).to.eql(true);",
                   " });",
+                  " pm.collectionVariables.set('adminDestino', pm.variables.replaceIn('{{baseUrl}}').replace(/\\/+$/, ''));",
                   " pm.collectionVariables.set('adminAccessToken', p.accessToken);",
                   " pm.collectionVariables.set('adminRefreshToken', p.refreshToken);",
                   " pm.collectionVariables.set('expiresAt', p.expiresAt);",
@@ -502,6 +504,55 @@
               }
             }
           ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const estado = pm.collectionVariables;",
+              "const pedido = pm.info.requestName;",
+              "const destino = pm.variables.replaceIn('{{baseUrl}}').replace(/\\/+$/, '');",
+              "if (pedido !== '01 Login administrativo' &&",
+              "    (!estado.get('adminAccessToken') || estado.get('adminDestino') !== destino)) {",
+              "  console.warn('Execute o login administrativo neste destino antes da preparação.');",
+              "  pm.execution.skipRequest();",
+              "}",
+              "if (pedido === '02 Criar pessoa op') {",
+              "  estado.set('fixtureDestino', destino);",
+              "  ['aula17Tentativa', 'aula17RespostaConfirmada'].forEach(chave => estado.unset(chave));",
+              " [\"accessToken\",\"refreshToken\",\"secondAccessToken\",\"secondRefreshToken\",\"globalOtherAccessToken\",\"globalOtherRefreshToken\",\"otherAccessToken\",\"otherRefreshToken\",\"opPessoaId\",\"opContaId\",\"otherPessoaId\",\"otherContaId\",\"replayR1\",\"anteriorRotacao\",\"limiteAnterior\"].forEach(k => pm.collectionVariables.unset(k));",
+              " const id=pm.variables.replaceIn('{{$guid}}').replace(/-/g,'');",
+              " pm.collectionVariables.set('opLogin','aula16.op.'+id);",
+              " pm.collectionVariables.set('otherLogin','aula16.other.'+id);",
+              " pm.collectionVariables.set('fixturePassword',pm.variables.replaceIn('{{$guid}}')+'Aa!16');",
+              " function cpf(){const d=Array.from({length:9},()=>Math.floor(Math.random()*10)); if(d.every(n=>n===d[0]))d[8]=(d[8]+1)%10; for(let n=9;n<11;n++){let s=0;for(let i=0;i<n;i++)s+=d[i]*(n+1-i);const r=11-s%11;d.push(r>=10?0:r);}return d.join('');}",
+              " const a=cpf();let b=cpf();while(b===a)b=cpf();pm.collectionVariables.set('opCpf',a);pm.collectionVariables.set('otherCpf',b);",
+              "  ['opLogin', 'otherLogin', 'opCpf', 'otherCpf', 'fixturePassword'].forEach(chave => {",
+              "    pm.variables.set(chave, estado.get(chave));",
+              "  });",
+              "} else if (pedido !== '01 Login administrativo') {",
+              "  if (estado.get('fixtureDestino') !== destino) pm.execution.skipRequest();",
+              "  const dependencias = {",
+              "    '03 Criar conta op': ['opPessoaId', 'opLogin', 'fixturePassword'],",
+              "    '02 Criar pessoa other': ['opContaId', 'otherLogin', 'otherCpf'],",
+              "    '03 Criar conta other': ['otherPessoaId', 'otherLogin', 'fixturePassword'],",
+              "    '04 Login da outra conta': ['otherContaId', 'otherLogin', 'fixturePassword']",
+              "  };",
+              "  const criado = {",
+              "    '03 Criar conta op': 'opContaId',",
+              "    '02 Criar pessoa other': 'otherPessoaId',",
+              "    '03 Criar conta other': 'otherContaId'",
+              "  }[pedido];",
+              "  if ((criado && estado.get(criado)) || !dependencias[pedido].every(chave => estado.get(chave))) {",
+              "    console.warn('Siga a ordem da pasta 01. Para refazer a preparação, comece pela criação da pessoa op.');",
+              "    pm.execution.skipRequest();",
+              "  }",
+              "}"
+            ]
+          }
         }
       ]
     },
@@ -2359,16 +2410,38 @@
     },
     {
       "name": "11 — Proteção e auditoria da autenticação",
-      "description": "Execute esta pasta separadamente, após a pasta 01 em uma execução nova, exclusivamente na API do banco de teste. Use a conta descartável opLogin. A pasta 06 bloqueia as contas e descarta os tokens, portanto não deve anteceder este laboratório.",
+      "description": "Na API de teste, execute a pasta 01 e depois esta pasta separadamente, uma ?nica vez por par de fixtures. A pasta 06 altera o status das fixtures e deve ficar fora da demonstração da Aula 17.",
       "event": [
         {
           "listen": "prerequest",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "['opLogin', 'fixturePassword', 'adminAccessToken', 'otherAccessToken'].forEach(chave => {",
-              "  if (!pm.variables.get(chave)) throw Error('Execute primeiro a pasta 01 para criar fixtures descartáveis e obter os Bearers.');",
-              "});"
+              "const estado = pm.collectionVariables;",
+              "const numero = Number(pm.info.requestName.slice(0, 2));",
+              "const destino = pm.variables.replaceIn('{{baseUrl}}').replace(/\\/+$/, '');",
+              "const necessarias = numero <= 7",
+              "  ? ['opContaId', 'opLogin', 'fixturePassword', 'otherAccessToken']",
+              "  : (numero === 10 ? ['otherAccessToken'] : ['adminAccessToken']);",
+              "if (estado.get('fixtureDestino') !== destino ||",
+              "    (numero >= 8 && numero <= 9 && estado.get('adminDestino') !== destino) ||",
+              "    !necessarias.every(chave => estado.get(chave))) {",
+              "  console.warn('Execute a pasta 01 no mesmo destino antes de iniciar a Aula 17.');",
+              "  pm.execution.skipRequest();",
+              "}",
+              "if (numero <= 7) {",
+              "  const anterior = Number(estado.get('aula17Tentativa') || 0);",
+              "  const confirmada = Number(estado.get('aula17RespostaConfirmada') || 0);",
+              "  if (numero !== anterior + 1 || anterior !== confirmada) {",
+              "    console.warn('Siga a ordem da pasta 11. Para reiniciar, crie fixtures novas.');",
+              "    pm.execution.skipRequest();",
+              "  }",
+              "  estado.set('aula17Tentativa', numero);",
+              "}",
+              "if (numero > 7 && Number(estado.get('aula17RespostaConfirmada') || 0) !== 7) {",
+              "  console.warn('Conclua os sete cen?rios de login antes das consultas de auditoria.');",
+              "  pm.execution.skipRequest();",
+              "}"
             ]
           }
         },
@@ -2387,6 +2460,7 @@
               "  [pm.variables.get('opLogin'), pm.variables.get('fixturePassword'), 'senha-incorreta-aula17'].forEach(valor => {",
               "    if (valor) pm.expect(!pm.response.text().includes(valor)).to.eql(true);",
               "  });",
+              "  pm.collectionVariables.set('aula17RespostaConfirmada', Number(pm.info.requestName.slice(0, 2)));",
               "});"
             ]
           }

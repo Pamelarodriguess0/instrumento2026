@@ -398,16 +398,66 @@ WHERE tipo = 'LOGIN_FALHA'
 GROUP BY endereco_origem;
 ```
 
-### Demonstração e validação final
+### Execução local para a apresentação
+
+O material das Aulas 15–17 usa `clean verify` para validar a suíte e o portão
+JaCoCo e descreve o laboratório no Postman. Ele não prescreve uma configuração
+de execução do IntelliJ nem o goal `spring-boot:run` para iniciar a API.
+O fluxo abaixo usa o profile `dev` que já existe no projeto.
+[Aula 15](https://github.com/jeffersonarpasserini/suporteos2026/blob/main/docs/15aula/15aula.md)
+[Aula 16](https://github.com/jeffersonarpasserini/suporteos2026/blob/main/docs/16aula/16aula.md)
+[Aula 17](https://github.com/jeffersonarpasserini/suporteos2026/blob/main/docs/17aula/17aula.md)
+
+1. No PostgreSQL local na porta `5432`, crie uma vez um banco dedicado à
+   demonstração, por exemplo `instrumento2026_aula17`, com um usuário local
+   autorizado a aplicar as migrations nesse banco. Confira o nome do banco
+   e o usuário efetivo antes de iniciar. Use `instrumento2026_test` para a
+   suíte automatizada e reserve o banco da apresentação para as fixtures do
+   Postman.
+2. Na raiz do projeto, configure o `.env` privado seguindo
+   [`.env.example`](../../.env.example). Aponte `DB_DEV_URL` para
+   `jdbc:postgresql://localhost:5432/instrumento2026_aula17` e preencha
+   `DB_DEV_USERNAME`, `DB_DEV_PASSWORD` e `JWT_SECRET`. Se você já tiver um
+   `.env` para desenvolvimento, prefira definir as três variáveis
+   `DB_DEV_*` na configuração local de execução do IntelliJ para preservar
+   sua configuração usual. Para o primeiro startup de um banco vazio,
+   use as variáveis `INITIAL_ADMIN_*` do exemplo com dados fictícios e
+   `INITIAL_ADMIN_ENABLED=true`. Desative a opção após criar o administrador.
+3. No IntelliJ, crie uma configuração **Maven**, com a raiz do projeto como
+   diretório de trabalho e `spring-boot:run -Dspring-boot.run.profiles=dev`
+   como comando. Se preferir uma configuração **Spring Boot**, selecione
+   `Instrumento2026Application`, a raiz como diretório de trabalho e `dev`
+   como profile ativo. Em PowerShell, a partir da raiz, o comando é:
+
+   ```powershell
+   .\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=dev'
+   ```
+
+4. Com a porta HTTP padrão `8080` livre, confirme a inicialização da API e
+   importe a [coleção do projeto](../aula16/Instrumento%202026%20-%20Aula%2016.postman_collection.json).
+   No ambiente privado do Postman, defina `baseUrl=http://localhost:8080`
+   e preencha `adminLogin` e `adminPassword`. Execute a pasta **01** com
+   **Keep variable values** ativo e depois a pasta **11**, separadamente.
+   Para mostrar o ciclo da Aula 16 com a mesma conta, realize-o antes da
+   pasta 11. Deixe a pasta 06 fora da demonstração. Para repetir a Aula 17,
+   comece com uma nova execução da pasta 01.
+
+### Protocolo de validação anterior no banco de testes
 
 1. Após autorização, confirme que a API aponta exclusivamente para
    `instrumento2026_test`, com 47 changeSets, lock livre e fixtures de
    referência preservadas. Configure `baseUrl`, `adminLogin` e
    `adminPassword` no ambiente privado do Postman.
-2. Execute somente a pasta **01 — Preparação e contas próprias** para criar
-   contas descartáveis novas e obter os Bearers. Em seguida, execute a pasta
-   **11** separadamente e uma única vez. Ela usa `opLogin` para o bloqueio e
-   `otherAccessToken` para demonstrar a negativa ao perfil operador.
+2. Importe a [coleção canônica](../aula16/Instrumento%202026%20-%20Aula%2016.postman_collection.json).
+   Execute a pasta **01** e confirme os status 200, 201, 201, 201, 201 e 200.
+   No Collection Runner, mantenha **Keep variable values** ativo para levar
+   as variáveis da coleção para a próxima execução. Execute a pasta **11**
+   separadamente, na ordem, uma vez por par de fixtures. Ela usa `opLogin`
+   no cenário de bloqueio e `otherAccessToken` para verificar a negativa ao
+   operador. Para repetir a demonstração, execute novamente a pasta 01.
+   Se apenas o Bearer administrativo expirar, repita o login administrativo
+   antes de continuar. Use a mesma coleção e o mesmo destino durante a
+   demonstração. Deixe a pasta 06 fora dessa execução.
 3. Registre os sete 401 de login, os dois 200 de consulta administrativa e o
    403 do operador. Use as consultas para atribuir a ativação à fixture do
    cenário, pois a API também pode retornar eventos anteriores do mesmo tipo.
@@ -490,3 +540,55 @@ Evidências locais em `target/aula17-final-maven.log`,
 snapshots `target/aula17-final-maven-antes.json` e
 `target/aula17-final-maven-depois.json`. O Git permanece em revisão, sem
 commit, push ou tag desta validação.
+
+### Revalidação em 23/11/2026
+
+A revisão conferiu a política e as fronteiras temporais, o hash normalizado,
+o upsert e o lock pessimista, a persistência da falha após o 401, os eventos
+de login, sessão e administração, a minimização de dados e a autorização em
+duas camadas. O login confirma a transação nas recusas previstas por meio
+de `noRollbackFor`. As alterações administrativas e os respectivos eventos
+participam da mesma transação. Os testes de concorrência verificam que duas
+falhas partindo de três produzem cinco e uma única ativação do bloqueio.
+
+O material de referência chega a 39 changeSets no Suporte OS. O histórico
+deste projeto passa de 44 para 47 com os três changeSets da migração 008.
+O Liquibase aplicou 47 em banco vazio e liberou o lock.
+
+A suíte rodou com `mvnw.cmd -B -o clean verify` em uma cópia de trabalho
+sem o `.env` de desenvolvimento. Foram **841 testes aprovados**, zero falhas,
+erros ou ignorados. O JaCoCo aprovou o portão com **97,02%** de linhas e
+**91,37%** de branches. Para reproduzir em outra porta PostgreSQL, aponte
+explicitamente DataSource e Liquibase para o mesmo banco local isolado
+`instrumento2026_test`, schema `public`, e defina `TEST_POSTGRES_PORT`
+com a porta correspondente. Use uma configuração de teste sem importação
+do `.env` de desenvolvimento e confirme banco, porta, schema e diretório
+de dados antes de iniciar a aplicação ou a suíte.
+
+Em outro diretório de dados novo, a API serviu em `127.0.0.1:18017`
+com o PostgreSQL de teste em `127.0.0.1:55417`. O Newman 6.2.3 executou as
+pastas 01 e 11 separadamente, preservou o estado da coleção em memória
+entre elas e repetiu a sequência no mesmo banco com novas fixtures.
+A execução carregou valores antigos de propósito no ambiente para
+verificar que eles eram ignorados. No total foram **32 requisições reais**,
+**52 asserções aprovadas** e zero falhas.
+
+| Pasta | HTTP em cada execução |
+|---|---|
+| 01 | 200, 201, 201, 201, 201, 200 |
+| 11 | 401, 401, 401, 401, 401, 401, 401, 200, 200, 403 |
+
+Em cada rodada, o PostgreSQL confirmou cinco falhas, uma ativação de
+bloqueio, uma recusa com a senha correta e uma falha para o login
+inexistente. O bloqueio temporário durou 15 minutos e a conta seguiu
+com status administrativo `ATIVA`. Os dois eventos de criação das
+contas operadoras também foram encontrados por rodada. A API e o
+PostgreSQL isolados foram encerrados ao fim da validação.
+
+O fluxo habitual também foi validado no código-fonte da raiz do projeto com
+`mvnw.cmd -o spring-boot:run -Dspring-boot.run.profiles=dev`. Com o banco
+descartável `instrumento2026_aula17`, duas rodadas reais das pastas 01 e 11
+voltaram a produzir **32 respostas HTTP esperadas e 52 asserções aprovadas**,
+com as mesmas contagens persistidas de bloqueio e auditoria. A validação
+usou as portas 18017 e 55417 para preservar os serviços locais em uso.
+A configuração de apresentação usa as portas padrão 8080 e 5432.
